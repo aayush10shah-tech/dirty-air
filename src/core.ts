@@ -125,7 +125,7 @@ export const VENUES: Venue[] = [
 export interface Puff { x: number; y: number; r: number; str: number; dev: number; age: number; life: number; amp: number }
 
 /** Area the wind is simulated over, in metres around the course. */
-export const FIELD = { x0: -270, x1: 270, y0: -470, y1: 230 };
+export const FIELD = { x0: -270, x1: 270, y0: -330, y1: 230 };
 
 export class WindField {
   t = 0;
@@ -157,8 +157,8 @@ export class WindField {
     const lull = r() < v.lullShare;
     const u = r();
     const x = r() < v.leftBias ? FIELD.x0 + u * -FIELD.x0 : u * FIELD.x1;
-    const y = anywhere ? lerp(FIELD.y0, FIELD.y1, r()) : FIELD.y0 + r() * 30;
-    const life = 55 + r() * 60;
+    const y = anywhere ? lerp(FIELD.y0, FIELD.y1, r()) : lerp(FIELD.y0, 60, r() ** 2);
+    const life = 70 + r() * 60;
     const str = lull ? -(0.18 + r() * 0.17) : lerp(v.puffStr[0], v.puffStr[1], r());
     return {
       x, y, life, str, amp: 0,
@@ -171,7 +171,7 @@ export class WindField {
   update(dt: number) {
     this.t += dt;
     this.dir = this.globalDir(this.t);
-    const speed = this.venue.base * 0.5;
+    const speed = this.venue.base * 0.55;
     for (let i = 0; i < this.puffs.length; i++) {
       const p = this.puffs[i];
       p.age += dt;
